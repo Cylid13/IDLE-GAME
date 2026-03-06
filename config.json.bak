@@ -1,0 +1,92 @@
+{
+  "enemies": [
+    {
+      "id": "slime",
+      "name": "史莱姆",
+      "sprite": "oo",
+      "baseHp": 30,
+      "baseAtk": 8,
+      "baseDef": 2,
+      "expReward": 15
+    },
+    {
+      "id": "wolf",
+      "name": "狼",
+      "sprite": "ﾐwﾐ",
+      "baseHp": 50,
+      "baseAtk": 12,
+      "baseDef": 4,
+      "expReward": 25
+    },
+    {
+      "id": "goblin",
+      "name": "哥布林",
+      "sprite": "gO",
+      "baseHp": 40,
+      "baseAtk": 10,
+      "baseDef": 3,
+      "expReward": 20
+    },
+    {
+      "id": "skeleton",
+      "name": "骷髅兵",
+      "sprite": "sk",
+      "baseHp": 60,
+      "baseAtk": 15,
+      "baseDef": 5,
+      "expReward": 30
+    },
+    {
+      "id": "ogre",
+      "name": "食人魔",
+      "sprite": "OG",
+      "baseHp": 100,
+      "baseAtk": 20,
+      "baseDef": 8,
+      "expReward": 50
+    },
+    {
+      "id": "dragon",
+      "name": "巨龙",
+      "sprite": "dr",
+      "baseHp": 200,
+      "baseAtk": 35,
+      "baseDef": 15,
+      "expReward": 100
+    }
+  ],
+  "bosses": [
+    {
+      "id": "demon_king",
+      "name": "魔王",
+      "sprite": "MK",
+      "baseHp": 500,
+      "baseAtk": 50,
+      "baseDef": 25,
+      "expReward": 500
+    },
+    {
+      "id": "ancient_dragon",
+      "name": "远古巨龙",
+      "sprite": "AD",
+      "baseHp": 800,
+      "baseAtk": 70,
+      "baseDef": 35,
+      "expReward": 800
+    },
+    {
+      "id": "void_lord",
+      "name": "虚空领主",
+      "sprite": "VL",
+      "baseHp": 1200,
+      "baseAtk": 90,
+      "baseDef": 45,
+      "expReward": 1200
+    }
+  ],
+  "gameSettings": {
+    "bossSpawnChance": 0.3,
+    "bossSpawnThreshold": 30,
+    "deathExpLossPercent": 0.5
+  }
+}

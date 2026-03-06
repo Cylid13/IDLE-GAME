@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>放置冒险 - Idle Adventure</title>
+  <script src="vue.global.js"></script>
+  <style>
+    [v-cloak] { display: none; }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', 'Consolas', monospace;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: #e4e4e4;
+      padding: 10px;
+      overflow-x: hidden;
+    }
+
+    #app {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .round-display {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 3px solid #00d9ff;
+      border-radius: 8px;
+      padding: 10px 15px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+      z-index: 1000;
+    }
+
+    .round-label {
+      font-size: 0.6em;
+      color: #888;
+      margin-bottom: 5px;
+    }
+
+    .round-number {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #00d9ff;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .game-header {
+      text-align: center;
+      margin-bottom: 15px;
+      padding-top: 10px;
+    }
+
+    .game-header h1 {
+      font-size: 1.3em;
+      color: #00d9ff;
+      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+      letter-spacing: 2px;
+    }
+
+    .game-header p {
+      color: #666;
+      font-size: 0.5em;
+      margin-top: 5px;
+    }
+
+    .game-main {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: rgba(0, 0, 0, 0.6);
+      border: 3px solid #4a4a6a;
+      border-radius: 0;
+      padding: 12px;
+      box-shadow: inset 0 0 0 2px #2a2a4a, 4px 4px 0 rgba(0, 0, 0, 0.5);
+      min-width: 280px;
+      max-width: 350px;
+    }
+
+    .card.player-card {
+      border-color: #4ecdc4;
+      box-shadow: inset 0 0 0 2px #2a5a5a, 4px 4px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .card.enemy-card {
+      border-color: #ff6b6b;
+      box-shadow: inset 0 0 0 2px #5a2a2a, 4px 4px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .card-title {
+      font-size: 0.7em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.2);
+      padding-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .stat-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid #3a3a5a;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.5em;
+      color: #666;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 0.8em;
+      font-weight: bold;
+    }
+
+    .stat-value.hp { color: #ff6b6b; }
+    .stat-value.mp { color: #4ecdc4; }
+    .stat-value.exp { color: #ffd93d; }
+    .stat-value.atk { color: #ff8c42; }
+    .stat-value.def { color: #6bcb77; }
+    .stat-value.level { color: #c56cf0; }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #1a1a2e;
+      border: 1px solid #3a3a5a;
+      margin-top: 5px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill.hp { background: #ff6b6b; }
+    .progress-fill.mp { background: #4ecdc4; }
+    .progress-fill.exp { background: #ffd93d; }
+
+    .enemy-area {
+      text-align: center;
+      padding: 10px;
+    }
+
+    .enemy-emoji {
+      font-size: 1.8em;
+      margin-bottom: 8px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      animation: bounce 0.5s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .enemy-name {
+      font-size: 0.7em;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .enemy-name.normal { color: #ff6b6b; }
+    .enemy-name.boss { 
+      color: #c56cf0;
+      text-shadow: 2px 2px 0 #000, 0 0 10px #c56cf0;
+      animation: glow 1s infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { text-shadow: 2px 2px 0 #000, 0 0 10px #c56cf0; }
+      50% { text-shadow: 2px 2px 0 #000, 0 0 20px #c56cf0; }
+    }
+
+    .boss-badge {
+      background: linear-gradient(90deg, #c56cf0, #ff6b6b);
+      padding: 3px 10px;
+      font-size: 0.5em;
+      font-weight: bold;
+      display: inline-block;
+      margin-bottom: 5px;
+      border: 2px solid #fff;
+      text-transform: uppercase;
+    }
+
+    .enemy-level {
+      font-size: 0.5em;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .combat-log {
+      background: rgba(0, 0, 0, 0.7);
+      border: 3px solid #4a4a6a;
+      padding: 10px;
+      height: 100px;
+      overflow-y: auto;
+      font-size: 0.5em;
+      margin-bottom: 10px;
+      box-shadow: inset 0 0 0 2px #2a2a4a;
+    }
+
+    .combat-log::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .combat-log::-webkit-scrollbar-track {
+      background: #1a1a2e;
+    }
+
+    .combat-log::-webkit-scrollbar-thumb {
+      background: #4a4a6a;
+      border: 1px solid #2a2a4a;
+    }
+
+    .log-entry {
+      margin-bottom: 4px;
+      padding: 3px 6px;
+      border-left: 2px solid;
+      font-family: 'Courier New', monospace;
+      line-height: 1.4;
+    }
+
+    .log-player { background: rgba(0, 217, 255, 0.15); border-left-color: #00d9ff; color: #88ddff; }
+    .log-enemy { background: rgba(255, 107, 107, 0.15); border-left-color: #ff6b6b; color: #ff8888; }
+    .log-exp { background: rgba(255, 217, 61, 0.15); border-left-color: #ffd93d; color: #ffdd66; }
+    .log-system { background: rgba(197, 108, 240, 0.15); border-left-color: #c56cf0; color: #d988ff; }
+    .log-death { background: rgba(255, 0, 0, 0.2); border-left-color: #ff0000; color: #ff4444; }
+    .log-boss { background: rgba(197, 108, 240, 0.25); border-left-color: #c56cf0; color: #e0a0ff; }
+    .log-save { background: rgba(107, 203, 119, 0.2); border-left-color: #6bcb77; color: #88ff88; }
+    .log-drop { background: rgba(255, 217, 61, 0.2); border-left-color: #ffd93d; color: #ffee88; }
+    .log-equip { background: rgba(78, 205, 196, 0.2); border-left-color: #4ecdc4; color: #88ffff; }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      font-size: 0.6em;
+      border: 3px solid;
+      cursor: pointer;
+      font-family: inherit;
+      text-transform: uppercase;
+      transition: all 0.1s;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-start { background: #1a1a2e; border-color: #6bcb77; color: #6bcb77; }
+    .btn-start:hover { background: #6bcb77; color: #1a1a2e; }
+    .btn-stop { background: #1a1a2e; border-color: #ff6b6b; color: #ff6b6b; }
+    .btn-stop:hover { background: #ff6b6b; color: #1a1a2e; }
+    .btn-reset { background: #1a1a2e; border-color: #ffd93d; color: #ffd93d; }
+    .btn-reset:hover { background: #ffd93d; color: #1a1a2e; }
+    .btn-save { background: #1a1a2e; border-color: #4ecdc4; color: #4ecdc4; }
+    .btn-save:hover { background: #4ecdc4; color: #1a1a2e; }
+    .btn-load { background: #1a1a2e; border-color: #c56cf0; color: #c56cf0; }
+    .btn-load:hover { background: #c56cf0; color: #1a1a2e; }
+
+    .resurrect-message {
+      text-align: center;
+      padding: 15px;
+      background: rgba(255, 217, 61, 0.15);
+      border: 3px solid #ffd93d;
+      margin-bottom: 10px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .resurrect-message h3 {
+      color: #ffd93d;
+      font-size: 0.7em;
+      margin-bottom: 8px;
+    }
+
+    .resurrect-message p {
+      font-size: 0.5em;
+      color: #ccc;
+      margin: 3px 0;
+    }
+
+    .level-up-animation {
+      animation: levelUp 0.5s ease;
+    }
+
+    @keyframes levelUp {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); box-shadow: 0 0 30px #ffd93d; }
+    }
+
+    .death-animation {
+      animation: deathPulse 1s ease;
+    }
+
+    @keyframes deathPulse {
+      0% { filter: grayscale(0); }
+      50% { filter: grayscale(1); }
+      100% { filter: grayscale(0); }
+    }
+
+    .config-info {
+      text-align: center;
+      font-size: 0.4em;
+      color: #444;
+      margin-top: 15px;
+      padding-top: 10px;
+      border-top: 1px dashed #333;
+    }
+
+    .save-slots {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .save-slot {
+      font-size: 0.5em;
+      padding: 5px 10px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 2px solid #4a4a6a;
+      color: #666;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .save-slot.has-data {
+      border-color: #6bcb77;
+      color: #6bcb77;
+    }
+
+    .save-slot:hover {
+      border-color: #fff;
+      color: #fff;
+    }
+
+    #fileInput { display: none; }
+
+    .equipment-section {
+      margin-top: 15px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .equipment-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .equip-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .equip-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 2px solid #4a4a6a;
+      padding: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .equip-slot:hover { border-color: #888; }
+    .equip-slot.equipped { border-color: #4ecdc4; background: rgba(78, 205, 196, 0.1); }
+
+    .equip-slot-label {
+      font-size: 0.5em;
+      color: #666;
+      width: 50px;
+      text-transform: uppercase;
+    }
+
+    .equip-slot-item {
+      flex: 1;
+      font-size: 0.55em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .equip-slot-sprite {
+      font-weight: bold;
+      letter-spacing: 2px;
+      min-width: 30px;
+    }
+
+    .equip-slot-name { color: #ccc; }
+    .equip-slot-stats { font-size: 0.45em; color: #888; }
+
+    .rarity-common { color: #888888; }
+    .rarity-uncommon { color: #6bcb77; }
+    .rarity-rare { color: #4ecdc4; }
+    .rarity-epic { color: #c56cf0; }
+    .rarity-legendary { color: #ffd93d; }
+
+    .border-common { border-color: #888888; }
+    .border-uncommon { border-color: #6bcb77; }
+    .border-rare { border-color: #4ecdc4; }
+    .border-epic { border-color: #c56cf0; }
+    .border-legendary { border-color: #ffd93d; }
+
+    .backpack {
+      background: rgba(0, 0, 0, 0.5);
+      border: 3px solid #4a4a6a;
+      padding: 10px;
+    }
+
+    .backpack-title {
+      font-size: 0.6em;
+      margin-bottom: 10px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #888;
+    }
+
+    .backpack-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+    }
+
+    .backpack-slot {
+      aspect-ratio: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid #3a3a5a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.7em;
+      font-weight: bold;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .backpack-slot:hover {
+      border-color: #888;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .backpack-slot.has-item { border-color: #6bcb77; }
+
+    .backpack-slot .item-count {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      font-size: 0.6em;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .item-tooltip {
+      position: fixed;
+      background: rgba(0, 0, 0, 0.95);
+      border: 2px solid #666;
+      border-radius: 0;
+      padding: 10px;
+      font-size: 0.55em;
+      z-index: 2000;
+      max-width: 250px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+    }
+
+    .item-tooltip-name {
+      font-weight: bold;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .item-tooltip-type {
+      font-size: 0.85em;
+      color: #888;
+      margin-bottom: 8px;
+    }
+
+    .item-tooltip-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+
+    .item-tooltip-stat { color: #ccc; }
+    .item-tooltip-req { font-size: 0.85em; color: #ff6b6b; margin-bottom: 5px; }
+    .item-tooltip-desc { font-size: 0.85em; color: #666; font-style: italic; }
+
+    .tooltip-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .tooltip-btn {
+      flex: 1;
+      padding: 5px;
+      font-size: 0.9em;
+      border: 2px solid;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tooltip-btn-equip { border-color: #6bcb77; color: #6bcb77; }
+    .tooltip-btn-equip:hover { background: #6bcb77; color: #000; }
+    .tooltip-btn-drop { border-color: #ff6b6b; color: #ff6b6b; }
+    .tooltip-btn-drop:hover { background: #ff6b6b; color: #000; }
+
+    .stats-summary {
+      font-size: 0.5em;
+      margin-top: 10px;
+      padding: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid #4a4a6a;
+    }
+
+    .stats-summary-title {
+      color: #888;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .stats-summary-item { text-align: center; }
+    .stats-summary-label { font-size: 0.8em; color: #666; }
+    .stats-summary-value { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <div class="round-display">
+      <div class="round-label">ROUND</div>
+      <div class="round-number">{{ round }}</div>
+    </div>
+
+    <div class="game-header">
+      <h1>⚔️ 放置冒险</h1>
+      <p>IDLE ADVENTURE</p>
+    </div>
+
+    <div class="resurrect-message" v-if="showResurrectMsg">
+      <h3>[!] GAME OVER</h3>
+      <p>Lost {{ expLost }} EXP (50%)</p>
+      <p>[*] RESURRECTED!</p>
+    </div>
+
+    <div class="game-main">
+      <div class="card player-card" :class="{ 'level-up-animation': isLevelUp, 'death-animation': isDeath }">
+        <div class="card-title">
+          <span style="color: #4ecdc4;">[@]</span> HERO
+          <span style="margin-left: auto; color: #c56cf0;">Lv.{{ player.level }}</span>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-label">HP</div>
+            <div class="stat-value hp">{{ player.currentHp }}/{{ totalMaxHp }}</div>
+            <div class="progress-bar">
+              <div class="progress-fill hp" :style="{ width: hpPercent + '%' }"></div>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-label">MP</div>
+            <div class="stat-value mp">{{ player.currentMp }}/{{ totalMaxMp }}</div>
+            <div class="progress-bar">
+              <div class="progress-fill mp" :style="{ width: mpPercent + '%' }"></div>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-label">EXP</div>
+            <div class="stat-value exp">{{ player.exp }}/{{ player.expToNextLevel }}</div>
+            <div class="progress-bar">
+              <div class="progress-fill exp" :style="{ width: expPercent + '%' }"></div>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-label">ATK</div>
+            <div class="stat-value atk">{{ totalAttack }}</div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-label">DEF</div>
+            <div class="stat-value def">{{ totalDefense }}</div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-label">KILLS</div>
+            <div class="stat-value" style="color: #ff8c42;">{{ totalKills }}</div>
+          </div>
+        </div>
+
+        <div class="stats-summary">
+          <div class="stats-summary-title">Equipment Bonus</div>
+          <div class="stats-summary-grid">
+            <div class="stats-summary-item">
+              <div class="stats-summary-label">HP</div>
+              <div class="stats-summary-value" style="color: #ff6b6b;">+{{ equipBonus.hp }}</div>
+            </div>
+            <div class="stats-summary-item">
+              <div class="stats-summary-label">MP</div>
+              <div class="stats-summary-value" style="color: #4ecdc4;">+{{ equipBonus.mp }}</div>
+            </div>
+            <div class="stats-summary-item">
+              <div class="stats-summary-label">ATK</div>
+              <div class="stats-summary-value" style="color: #ff8c42;">+{{ equipBonus.attack }}</div>
+            </div>
+            <div class="stats-summary-item">
+              <div class="stats-summary-label">DEF</div>
+              <div class="stats-summary-value" style="color: #6bcb77;">+{{ equipBonus.defense }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card enemy-card">
+        <div class="card-title">
+          <span>👾</span> ENEMY
+        </div>
+
+        <div class="enemy-area" v-if="enemy">
+          <div class="boss-badge" v-if="enemy.isBoss">BOSS</div>
+          <div class="enemy-emoji">{{ enemy.sprite }}</div>
+          <div class="enemy-name" :class="enemy.isBoss ? 'boss' : 'normal'">{{ enemy.name }}</div>
+          <div class="enemy-level">Lv.{{ enemy.level }}</div>
+
+          <div class="stat-grid">
+            <div class="stat-item" style="grid-column: span 2;">
+              <div class="stat-label">HP</div>
+              <div class="stat-value hp">{{ enemy.currentHp }}/{{ enemy.maxHp }}</div>
+              <div class="progress-bar">
+                <div class="progress-fill hp" :style="{ width: enemyHpPercent + '%' }"></div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-label">ATK</div>
+              <div class="stat-value atk">{{ enemy.attack }}</div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-label">DEF</div>
+              <div class="stat-value def">{{ enemy.defense }}</div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-label">EXP</div>
+              <div class="stat-value exp">+{{ enemy.expReward }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="enemy-area">
+          <div class="enemy-emoji">??</div>
+          <div style="font-size: 0.5em; color: #666;">WAITING...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="equipment-section">
+      <div class="card">
+        <div class="card-title">
+          <span>[E]</span> EQUIPMENT
+        </div>
+        <div class="equip-slots">
+          <div class="equip-slot" 
+               :class="['border-' + (equipment.weapon?.rarity || 'common'), { equipped: !!equipment.weapon }]"
+               @click="unequipItem('weapon')"
+               @mouseenter="showTooltip($event, equipment.weapon, 'weapon')"
+               @mouseleave="hideTooltip">
+            <div class="equip-slot-label">WEAPON</div>
+            <div class="equip-slot-item" v-if="equipment.weapon">
+              <span class="equip-slot-sprite" :class="'rarity-' + equipment.weapon.rarity">{{ equipment.weapon.sprite }}</span>
+              <span class="equip-slot-name" :class="'rarity-' + equipment.weapon.rarity">{{ equipment.weapon.name }}</span>
+            </div>
+            <div class="equip-slot-item" v-else>
+              <span style="color: #444;">[EMPTY]</span>
+            </div>
+          </div>
+
+          <div class="equip-slot" 
+               :class="['border-' + (equipment.armor?.rarity || 'common'), { equipped: !!equipment.armor }]"
+               @click="unequipItem('armor')"
+               @mouseenter="showTooltip($event, equipment.armor, 'armor')"
+               @mouseleave="hideTooltip">
+            <div class="equip-slot-label">ARMOR</div>
+            <div class="equip-slot-item" v-if="equipment.armor">
+              <span class="equip-slot-sprite" :class="'rarity-' + equipment.armor.rarity">{{ equipment.armor.sprite }}</span>
+              <span class="equip-slot-name" :class="'rarity-' + equipment.armor.rarity">{{ equipment.armor.name }}</span>
+            </div>
+            <div class="equip-slot-item" v-else>
+              <span style="color: #444;">[EMPTY]</span>
+            </div>
+          </div>
+
+          <div class="equip-slot" 
+               :class="['border-' + (equipment.ring?.rarity || 'common'), { equipped: !!equipment.ring }]"
+               @click="unequipItem('ring')"
+               @mouseenter="showTooltip($event, equipment.ring, 'ring')"
+               @mouseleave="hideTooltip">
+            <div class="equip-slot-label">RING</div>
+            <div class="equip-slot-item" v-if="equipment.ring">
+              <span class="equip-slot-sprite" :class="'rarity-' + equipment.ring.rarity">{{ equipment.ring.sprite }}</span>
+              <span class="equip-slot-name" :class="'rarity-' + equipment.ring.rarity">{{ equipment.ring.name }}</span>
+            </div>
+            <div class="equip-slot-item" v-else>
+              <span style="color: #444;">[EMPTY]</span>
+            </div>
+          </div>
+
+          <div class="equip-slot" 
+               :class="['border-' + (equipment.necklace?.rarity || 'common'), { equipped: !!equipment.necklace }]"
+               @click="unequipItem('necklace')"
+               @mouseenter="showTooltip($event, equipment.necklace, 'necklace')"
+               @mouseleave="hideTooltip">
+            <div class="equip-slot-label">NECKLACE</div>
+            <div class="equip-slot-item" v-if="equipment.necklace">
+              <span class="equip-slot-sprite" :class="'rarity-' + equipment.necklace.rarity">{{ equipment.necklace.sprite }}</span>
+              <span class="equip-slot-name" :class="'rarity-' + equipment.necklace.rarity">{{ equipment.necklace.name }}</span>
+            </div>
+            <div class="equip-slot-item" v-else>
+              <span style="color: #444;">[EMPTY]</span>
+            </div>
+          </div>
+
+          <div class="equip-slot" 
+               :class="['border-' + (equipment.special?.rarity || 'common'), { equipped: !!equipment.special }]"
+               @click="unequipItem('special')"
+               @mouseenter="showTooltip($event, equipment.special, 'special')"
+               @mouseleave="hideTooltip">
+            <div class="equip-slot-label">SPECIAL</div>
+            <div class="equip-slot-item" v-if="equipment.special">
+              <span class="equip-slot-sprite" :class="'rarity-' + equipment.special.rarity">{{ equipment.special.sprite }}</span>
+              <span class="equip-slot-name" :class="'rarity-' + equipment.special.rarity">{{ equipment.special.name }}</span>
+            </div>
+            <div class="equip-slot-item" v-else>
+              <span style="color: #444;">[EMPTY]</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card backpack">
+        <div class="card-title">
+          <span>[B]</span> BACKPACK ({{ backpack.filter(i => i).length }}/{{ backpackSize.rows * backpackSize.cols }})
+        </div>
+        <div class="backpack-grid">
+          <div v-for="(item, index) in backpack" :key="index"
+               class="backpack-slot"
+               :class="['border-' + (item?.rarity || 'common'), { 'has-item': !!item }]"
+               @click="onBackpackClick(index)"
+               @mouseenter="showTooltip($event, item, 'backpack', index)"
+               @mouseleave="hideTooltip">
+            <span v-if="item" :class="'rarity-' + item.rarity">{{ item.sprite }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="combat-log" ref="logContainer">
+      <div v-for="(log, index) in logs" :key="index" 
+           :class="['log-entry', log.type]">
+        {{ log.message }}
+      </div>
+      <div v-if="logs.length === 0" style="color: #444; text-align: center; padding: 20px;">
+        BATTLE STARTING...
+      </div>
+    </div>
+
+    <div class="save-slots">
+      <div class="save-slot" :class="{ 'has-data': hasSaveData }" @click="loadGame">
+        {{ hasSaveData ? '[*] SAVE FOUND - Click to LOAD' : '[ ] NO SAVE DATA' }}
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" :class="isRunning ? 'btn-stop' : 'btn-start'" @click="toggleGame">
+        {{ isRunning ? '[||] PAUSE' : '[>] START' }}
+      </button>
+      <button class="btn btn-save" @click="saveGame">[SAVE]</button>
+      <button class="btn btn-load" @click="loadGame">[LOAD]</button>
+      <button class="btn btn-reset" @click="resetGame">[RESET]</button>
+    </div>
+
+    <div class="config-info">
+      Edit config.json and items.json to modify game data
+    </div>
+
+    <div class="item-tooltip" v-if="tooltip.visible" :style="tooltip.style">
+      <div class="item-tooltip-name" :class="'rarity-' + tooltip.item.rarity" v-if="tooltip.item">
+        {{ tooltip.item.name }}
+      </div>
+      <div class="item-tooltip-type" v-if="tooltip.item">{{ tooltip.itemType }}</div>
+      <div class="item-tooltip-stats" v-if="tooltip.item">
+        <div class="item-tooltip-stat" v-if="tooltip.item.hp">HP +{{ tooltip.item.hp }}</div>
+        <div class="item-tooltip-stat" v-if="tooltip.item.mp">MP +{{ tooltip.item.mp }}</div>
+        <div class="item-tooltip-stat" v-if="tooltip.item.attack">ATK +{{ tooltip.item.attack }}</div>
+        <div class="item-tooltip-stat" v-if="tooltip.item.defense">DEF +{{ tooltip.item.defense }}</div>
+      </div>
+      <div class="item-tooltip-req" v-if="tooltip.item">Req: Lv.{{ tooltip.item.minLevel }}</div>
+      <div class="tooltip-actions" v-if="tooltip.item && tooltip.location === 'backpack'">
+        <button class="tooltip-btn tooltip-btn-equip" @click="equipFromBackpack">[E] EQUIP</button>
+        <button class="tooltip-btn tooltip-btn-drop" @click="dropFromBackpack">[D] DROP</button>
+      </div>
+      <div class="tooltip-actions" v-if="tooltip.item && tooltip.location !== 'backpack'">
+        <button class="tooltip-btn tooltip-btn-drop" @click="unequipFromTooltip">[U] UNEQUIP</button>
+      </div>
+    </div>
+
+    <input type="file" id="fileInput" accept=".json" @change="importSave">
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, computed } = Vue;
+
+    // 全局配置（从 JSON 文件加载）
+    let GAME_CONFIG = null;
+    let ITEMS_CONFIG = null;
+
+    // 加载配置文件
+    async function loadConfigs() {
+      try {
+        const [configRes, itemsRes] = await Promise.all([
+          fetch('config.json'),
+          fetch('items.json')
+        ]);
+        GAME_CONFIG = await configRes.json();
+        ITEMS_CONFIG = await itemsRes.json();
+        console.log('[CONFIG] Loaded successfully');
+      } catch (err) {
+        console.error('[CONFIG] Failed to load:', err);
+        // 回退配置
+        GAME_CONFIG = {
+          enemies: [],
+          bosses: [],
+          settings: { bossSpawnChance: 0.3, bossSpawnThreshold: 30, deathExpLossPercent: 0.5 }
+        };
+        ITEMS_CONFIG = {
+          equipment: { weapons: [], armors: [], rings: [], necklaces: [], specials: [] },
+          dropSettings: {
+            baseDropChance: 0.15,
+            rarityWeights: { common: 60, uncommon: 25, rare: 10, epic: 4, legendary: 1 },
+            backpackSize: { rows: 4, cols: 8 }
+          }
+        };
+      }
+    }
+
+    // 初始化游戏
+    async function initGame() {
+      await loadConfigs();
+
+      createApp({
+        setup() {
+          const round = ref(0);
+          const isRunning = ref(true);
+          const isLevelUp = ref(false);
+          const isDeath = ref(false);
+          const showResurrectMsg = ref(false);
+          const expLost = ref(0);
+          const totalKills = ref(0);
+          const killStreak = ref(0);
+          const bossReady = ref(false);
+          const hasSaveData = ref(false);
+          const logContainer = ref(null);
+
+          const player = reactive({
+            level: 1, maxHp: 100, currentHp: 100,
+            maxMp: 50, currentMp: 50,
+            attack: 15, defense: 5,
+            exp: 0, expToNextLevel: 100
+          });
+
+          const enemy = ref(null);
+          const logs = ref([]);
+          
+          const equipment = reactive({
+            weapon: null, armor: null, ring: null, necklace: null, special: null
+          });
+
+          const backpackSize = reactive({ ...ITEMS_CONFIG.dropSettings.backpackSize });
+          const backpack = ref(Array(backpackSize.rows * backpackSize.cols).fill(null));
+          
+          const tooltip = reactive({
+            visible: false, item: null, location: null,
+            slotIndex: null, slotType: null,
+            style: { top: '0px', left: '0px' }
+          });
+
+          const hpPercent = computed(() => Math.max(0, (player.currentHp / totalMaxHp.value * 100)).toFixed(1));
+          const mpPercent = computed(() => Math.max(0, (player.currentMp / totalMaxMp.value * 100)).toFixed(1));
+          const expPercent = computed(() => Math.min(100, (player.exp / player.expToNextLevel * 100)).toFixed(1));
+          const enemyHpPercent = computed(() => enemy.value ? Math.max(0, (enemy.value.currentHp / enemy.value.maxHp * 100)).toFixed(1) : 0);
+
+          const equipBonus = computed(() => {
+            let bonus = { hp: 0, mp: 0, attack: 0, defense: 0 };
+            Object.values(equipment).forEach(item => {
+              if (item) {
+                bonus.hp += item.hp || 0;
+                bonus.mp += item.mp || 0;
+                bonus.attack += item.attack || 0;
+                bonus.defense += item.defense || 0;
+              }
+            });
+            return bonus;
+          });
+
+          const totalMaxHp = computed(() => player.maxHp + equipBonus.value.hp);
+          const totalMaxMp = computed(() => player.maxMp + equipBonus.value.mp);
+          const totalAttack = computed(() => player.attack + equipBonus.value.attack);
+          const totalDefense = computed(() => player.defense + equipBonus.value.defense);
+
+          const getAllItems = () => {
+            const all = [];
+            Object.entries(ITEMS_CONFIG.equipment).forEach(([type, items]) => {
+              items.forEach(item => all.push({ ...item, type }));
+            });
+            return all;
+          };
+
+          const getRandomRarity = () => {
+            const weights = ITEMS_CONFIG.dropSettings.rarityWeights;
+            const total = Object.values(weights).reduce((a, b) => a + b, 0);
+            let rand = Math.random() * total;
+            for (const [rarity, weight] of Object.entries(weights)) {
+              rand -= weight;
+              if (rand <= 0) return rarity;
+            }
+            return 'common';
+          };
+
+          const getRandomItem = (playerLevel) => {
+            const allItems = getAllItems();
+            const rarity = getRandomRarity();
+            const itemsOfRarity = allItems.filter(i => i.rarity === rarity && i.minLevel <= playerLevel);
+            if (itemsOfRarity.length === 0) {
+              const availableItems = allItems.filter(i => i.minLevel <= playerLevel);
+              return availableItems.length > 0 ? availableItems[Math.floor(Math.random() * availableItems.length)] : null;
+            }
+            return itemsOfRarity[Math.floor(Math.random() * itemsOfRarity.length)];
+          };
+
+          const findEmptySlot = () => backpack.value.findIndex(slot => slot === null);
+
+          const addItemToBackpack = (item) => {
+            const slot = findEmptySlot();
+            if (slot !== -1) { backpack.value[slot] = item; return true; }
+            return false;
+          };
+
+          const showTooltip = (event, item, location, slotIndex = null, slotType = null) => {
+            if (!item) { hideTooltip(); return; }
+            tooltip.visible = true;
+            tooltip.item = item;
+            tooltip.location = location;
+            tooltip.slotIndex = slotIndex;
+            tooltip.slotType = slotType;
+            tooltip.itemType = location === 'backpack' ? 
+              (item.type === 'weapons' ? 'WEAPON' : item.type.slice(0, -1).toUpperCase()) :
+              slotType.toUpperCase();
+            
+            const rect = event.target.getBoundingClientRect();
+            let left = rect.right + 10;
+            let top = rect.top;
+            if (left + 250 > window.innerWidth) left = rect.left - 260;
+            if (top + 200 > window.innerHeight) top = window.innerHeight - 210;
+            tooltip.style = { left: Math.max(10, left) + 'px', top: Math.max(10, top) + 'px' };
+          };
+
+          const hideTooltip = () => {
+            tooltip.visible = false;
+            tooltip.item = null;
+          };
+
+          const equipItem = (item, fromSlotIndex = null) => {
+            if (player.level < item.minLevel) {
+              addLog(`[!] Level too low! Need Lv.${item.minLevel}`, 'log-system');
+              return;
+            }
+            const slotMap = { weapons: 'weapon', armors: 'armor', rings: 'ring', necklaces: 'necklace', specials: 'special' };
+            const slot = slotMap[item.type];
+            if (!slot) return;
+
+            const currentEquip = equipment[slot];
+            equipment[slot] = { ...item };
+
+            if (currentEquip && fromSlotIndex !== null) {
+              backpack.value[fromSlotIndex] = currentEquip;
+            } else if (currentEquip) {
+              const emptySlot = findEmptySlot();
+              if (emptySlot !== -1) backpack.value[emptySlot] = currentEquip;
+              else addLog(`[!] Backpack full! Item dropped.`, 'log-system');
+            }
+            if (fromSlotIndex !== null) backpack.value[fromSlotIndex] = null;
+
+            addLog(`[E] Equipped ${item.name}!`, 'log-equip');
+            hideTooltip();
+          };
+
+          const unequipItem = (slot) => {
+            const item = equipment[slot];
+            if (!item) return;
+            const emptySlot = findEmptySlot();
+            if (emptySlot !== -1) {
+              backpack.value[emptySlot] = item;
+              equipment[slot] = null;
+              addLog(`[U] Unequipped ${item.name}`, 'log-equip');
+            } else {
+              addLog(`[!] Backpack full!`, 'log-system');
+            }
+            hideTooltip();
+          };
+
+          const onBackpackClick = (index) => {
+            const item = backpack.value[index];
+            if (item) equipItem(item, index);
+          };
+
+          const equipFromBackpack = () => {
+            if (tooltip.slotIndex !== null) equipItem(tooltip.item, tooltip.slotIndex);
+          };
+
+          const dropFromBackpack = () => {
+            if (tooltip.slotIndex !== null) {
+              const item = backpack.value[tooltip.slotIndex];
+              backpack.value[tooltip.slotIndex] = null;
+              addLog(`[D] Dropped ${item.name}`, 'log-system');
+              hideTooltip();
+            }
+          };
+
+          const unequipFromTooltip = () => {
+            if (tooltip.slotType) unequipItem(tooltip.slotType);
+          };
+
+          const checkSaveData = () => {
+            hasSaveData.value = !!localStorage.getItem('idleAdventureSave');
+          };
+
+          const generateEnemy = () => {
+            const levelScaling = 1 + (player.level - 1) * 0.2;
+            if (killStreak.value >= GAME_CONFIG.settings.bossSpawnThreshold && Math.random() < GAME_CONFIG.settings.bossSpawnChance) {
+              return generateBoss(levelScaling);
+            }
+            const baseEnemy = GAME_CONFIG.enemies[Math.floor(Math.random() * GAME_CONFIG.enemies.length)];
+            const enemyLevel = Math.max(1, player.level + Math.floor(Math.random() * 2) - 1);
+            return {
+              ...baseEnemy, isBoss: false, level: enemyLevel,
+              maxHp: Math.floor(baseEnemy.baseHp * levelScaling),
+              currentHp: Math.floor(baseEnemy.baseHp * levelScaling),
+              attack: Math.floor(baseEnemy.baseAtk * levelScaling),
+              defense: Math.floor(baseEnemy.baseDef * levelScaling),
+              expReward: Math.floor(baseEnemy.expReward * levelScaling)
+            };
+          };
+
+          const generateBoss = (levelScaling) => {
+            const baseBoss = GAME_CONFIG.bosses[Math.floor(Math.random() * GAME_CONFIG.bosses.length)];
+            const bossScaling = levelScaling * 2;
+            return {
+              ...baseBoss, isBoss: true, level: player.level + 2,
+              maxHp: Math.floor(baseBoss.baseHp * bossScaling),
+              currentHp: Math.floor(baseBoss.baseHp * bossScaling),
+              attack: Math.floor(baseBoss.baseAtk * bossScaling),
+              defense: Math.floor(baseBoss.baseDef * bossScaling),
+              expReward: Math.floor(baseBoss.expReward * bossScaling)
+            };
+          };
+
+          const addLog = (message, type) => {
+            logs.value.unshift({ message, type });
+            if (logs.value.length > 30) logs.value.pop();
+          };
+
+          const calculateDamage = (attack, defense) => {
+            const damage = Math.max(1, attack - defense);
+            return Math.max(1, damage + Math.floor(Math.random() * 5) - 2);
+          };
+
+          const checkLevelUp = () => {
+            while (player.exp >= player.expToNextLevel) {
+              player.level++;
+              player.exp -= player.expToNextLevel;
+              player.expToNextLevel = Math.floor(player.expToNextLevel * 1.5);
+              player.maxHp += 20;
+              player.currentHp = totalMaxHp.value;
+              player.maxMp += 10;
+              player.currentMp = totalMaxMp.value;
+              player.attack += 3;
+              player.defense += 2;
+              isLevelUp.value = true;
+              setTimeout(() => { isLevelUp.value = false; }, 500);
+              addLog(`[!] LEVEL UP! Lv.${player.level}`, 'log-system');
+              addLog(`[+] HP+20 MP+10 ATK+3 DEF+2`, 'log-system');
+            }
+          };
+
+          const handleDeath = () => {
+            expLost.value = Math.floor(player.exp * GAME_CONFIG.settings.deathExpLossPercent);
+            player.exp = Math.floor(player.exp * (1 - GAME_CONFIG.settings.deathExpLossPercent));
+            addLog(`[!] YOU DIED!`, 'log-death');
+            addLog(`[-] Lost ${expLost.value} EXP`, 'log-death');
+            player.currentHp = totalMaxHp.value;
+            player.currentMp = totalMaxMp.value;
+            isDeath.value = true;
+            showResurrectMsg.value = true;
+            setTimeout(() => { isDeath.value = false; showResurrectMsg.value = false; }, 3000);
+            killStreak.value = 0;
+            bossReady.value = false;
+            enemy.value = null;
+            addLog(`[*] RESURRECTED!`, 'log-system');
+          };
+
+          const handleDrop = () => {
+            if (Math.random() > ITEMS_CONFIG.dropSettings.baseDropChance) return;
+            const item = getRandomItem(player.level);
+            if (!item) return;
+            if (addItemToBackpack(item)) {
+              addLog(`[!] Found: ${item.name}!`, 'log-drop');
+            } else {
+              addLog(`[!] Backpack full! ${item.name} dropped.`, 'log-drop');
+            }
+          };
+
+          const combatRound = () => {
+            if (!enemy.value) {
+              enemy.value = generateEnemy();
+              if (enemy.value.isBoss) {
+                addLog(`[!] BOSS: ${enemy.value.name} Lv.${enemy.value.level}!`, 'log-boss');
+              } else {
+                addLog(`[*] ${enemy.value.name} Lv.${enemy.value.level}`, 'log-system');
+              }
+              return;
+            }
+
+            const playerDamage = calculateDamage(totalAttack.value, enemy.value.defense);
+            enemy.value.currentHp -= playerDamage;
+            addLog(`[ATK] Hit ${enemy.value.name} for ${playerDamage} dmg`, 'log-player');
+
+            if (enemy.value.currentHp <= 0) {
+              enemy.value.currentHp = 0;
+              player.exp += enemy.value.expReward;
+              totalKills.value++;
+              killStreak.value++;
+              
+              if (enemy.value.isBoss) {
+                addLog(`[!] BOSS ${enemy.value.name} DEFEATED!`, 'log-boss');
+                addLog(`[+] +${enemy.value.expReward} EXP (BOSS!)`, 'log-boss');
+                bossReady.value = false;
+              } else {
+                addLog(`[x] ${enemy.value.name} defeated`, 'log-exp');
+                addLog(`[+] +${enemy.value.expReward} EXP`, 'log-exp');
+                handleDrop();
+                if (killStreak.value >= GAME_CONFIG.settings.bossSpawnThreshold) {
+                  bossReady.value = true;
+                  addLog(`[!] BOSS incoming!`, 'log-boss');
+                }
+              }
+              checkLevelUp();
+              enemy.value = null;
+              return;
+            }
+
+            const enemyDamage = calculateDamage(enemy.value.attack, totalDefense.value);
+            player.currentHp -= enemyDamage;
+            addLog(`[-] ${enemy.value.name} hits you for ${enemyDamage} dmg`, 'log-enemy');
+
+            if (player.currentHp <= 0) handleDeath();
+          };
+
+          const getSaveData = () => ({
+            round: round.value, totalKills: totalKills.value, killStreak: killStreak.value,
+            bossReady: bossReady.value, player: { ...player },
+            equipment: { ...equipment }, backpack: [...backpack.value],
+            enemy: enemy.value, timestamp: new Date().toISOString()
+          });
+
+          const saveGame = () => {
+            const saveData = getSaveData();
+            localStorage.setItem('idleAdventureSave', JSON.stringify(saveData));
+            const blob = new Blob([JSON.stringify(saveData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `save_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            addLog(`[*] Game saved!`, 'log-save');
+            hasSaveData.value = true;
+          };
+
+          const loadGame = () => {
+            const saved = localStorage.getItem('idleAdventureSave');
+            if (saved) {
+              applySaveData(JSON.parse(saved));
+              addLog(`[*] Game loaded from browser!`, 'log-save');
+              return;
+            }
+            document.getElementById('fileInput').click();
+          };
+
+          const importSave = (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              try {
+                applySaveData(JSON.parse(e.target.result));
+                addLog(`[*] Game loaded from file!`, 'log-save');
+                hasSaveData.value = true;
+              } catch (err) {
+                addLog(`[!] Invalid save file!`, 'log-death');
+              }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+          };
+
+          const applySaveData = (saveData) => {
+            round.value = saveData.round || 0;
+            totalKills.value = saveData.totalKills || 0;
+            killStreak.value = saveData.killStreak || 0;
+            bossReady.value = saveData.bossReady || false;
+            Object.assign(player, saveData.player);
+            if (saveData.equipment) Object.assign(equipment, saveData.equipment);
+            if (saveData.backpack) backpack.value = saveData.backpack;
+            enemy.value = saveData.enemy || null;
+            isRunning.value = false;
+            addLog(`[*] Welcome back, Hero!`, 'log-system');
+          };
+
+          const resetGame = () => {
+            round.value = 0; totalKills.value = 0; killStreak.value = 0;
+            bossReady.value = false; logs.value = []; enemy.value = null;
+            player.level = 1; player.maxHp = 100; player.currentHp = 100;
+            player.maxMp = 50; player.currentMp = 50;
+            player.attack = 15; player.defense = 5;
+            player.exp = 0; player.expToNextLevel = 100;
+            Object.keys(equipment).forEach(key => equipment[key] = null);
+            backpack.value = Array(backpackSize.rows * backpackSize.cols).fill(null);
+            isRunning.value = true;
+            showResurrectMsg.value = false;
+            addLog(`[*] NEW GAME STARTED`, 'log-system');
+          };
+
+          const toggleGame = () => {
+            isRunning.value = !isRunning.value;
+            addLog(isRunning.value ? '[>] BATTLE RESUMED' : '[||] BATTLE PAUSED', 'log-system');
+          };
+
+          let gameInterval = null;
+          const startGame = () => {
+            gameInterval = setInterval(() => {
+              if (isRunning.value) { round.value++; combatRound(); }
+            }, 2000);
+          };
+
+          setTimeout(() => {
+            checkSaveData();
+            addLog('[*] ADVENTURE BEGINS!', 'log-system');
+            addLog(`[*] ${GAME_CONFIG.settings.bossSpawnThreshold} kills = BOSS chance`, 'log-system');
+            addLog(`[*] Death = -${GAME_CONFIG.settings.deathExpLossPercent * 100}% EXP, full resurrect`, 'log-system');
+            addLog(`[*] Equipment drops from enemies!`, 'log-system');
+          }, 500);
+
+          startGame();
+
+          return {
+            round, isRunning, isLevelUp, isDeath, showResurrectMsg, expLost, totalKills, killStreak, bossReady, hasSaveData,
+            player, enemy, logs, logContainer, equipment, backpack, backpackSize, tooltip,
+            hpPercent, mpPercent, expPercent, enemyHpPercent, equipBonus, totalMaxHp, totalMaxMp, totalAttack, totalDefense,
+            toggleGame, saveGame, loadGame, importSave, resetGame,
+            showTooltip, hideTooltip, onBackpackClick, equipFromBackpack, dropFromBackpack, unequipItem, unequipFromTooltip
+          };
+        }
+      }).mount('#app');
+    }
+
+    // 启动
+    initGame();
+  </script>
+</body>
+</html>

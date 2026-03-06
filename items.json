@@ -1,0 +1,360 @@
+{
+  "equipment": {
+    "weapons": [
+      {
+        "id": "wooden_sword",
+        "name": "木剑",
+        "rarity": "common",
+        "sprite": "wS",
+        "attack": 5,
+        "defense": 0,
+        "hp": 0,
+        "mp": 0,
+        "minLevel": 1,
+        "dropWeight": 50
+      },
+      {
+        "id": "iron_sword",
+        "name": "铁剑",
+        "rarity": "common",
+        "sprite": "iS",
+        "attack": 12,
+        "defense": 0,
+        "hp": 0,
+        "mp": 0,
+        "minLevel": 5,
+        "dropWeight": 40
+      },
+      {
+        "id": "steel_sword",
+        "name": "钢剑",
+        "rarity": "uncommon",
+        "sprite": "SS",
+        "attack": 25,
+        "defense": 0,
+        "hp": 0,
+        "mp": 0,
+        "minLevel": 10,
+        "dropWeight": 25
+      },
+      {
+        "id": "magic_staff",
+        "name": "魔法杖",
+        "rarity": "rare",
+        "sprite": "mS",
+        "attack": 35,
+        "defense": 0,
+        "hp": 0,
+        "mp": 20,
+        "minLevel": 15,
+        "dropWeight": 15
+      },
+      {
+        "id": "dragon_blade",
+        "name": "龙刃",
+        "rarity": "epic",
+        "sprite": "DB",
+        "attack": 60,
+        "defense": 0,
+        "hp": 0,
+        "mp": 0,
+        "minLevel": 25,
+        "dropWeight": 5
+      },
+      {
+        "id": "god_slayer",
+        "name": "弑神者",
+        "rarity": "legendary",
+        "sprite": "GS",
+        "attack": 100,
+        "defense": 0,
+        "hp": 0,
+        "mp": 0,
+        "minLevel": 40,
+        "dropWeight": 1
+      }
+    ],
+    "armors": [
+      {
+        "id": "cloth_robe",
+        "name": "布衣",
+        "rarity": "common",
+        "sprite": "cR",
+        "attack": 0,
+        "defense": 5,
+        "hp": 10,
+        "mp": 0,
+        "minLevel": 1,
+        "dropWeight": 50
+      },
+      {
+        "id": "leather_armor",
+        "name": "皮甲",
+        "rarity": "common",
+        "sprite": "lA",
+        "attack": 0,
+        "defense": 12,
+        "hp": 25,
+        "mp": 0,
+        "minLevel": 5,
+        "dropWeight": 40
+      },
+      {
+        "id": "chain_mail",
+        "name": "锁子甲",
+        "rarity": "uncommon",
+        "sprite": "cM",
+        "attack": 0,
+        "defense": 25,
+        "hp": 50,
+        "mp": 0,
+        "minLevel": 10,
+        "dropWeight": 25
+      },
+      {
+        "id": "plate_armor",
+        "name": "板甲",
+        "rarity": "rare",
+        "sprite": "pA",
+        "attack": 0,
+        "defense": 45,
+        "hp": 100,
+        "mp": 0,
+        "minLevel": 15,
+        "dropWeight": 15
+      },
+      {
+        "id": "dragon_scale",
+        "name": "龙鳞甲",
+        "rarity": "epic",
+        "sprite": "DS",
+        "attack": 0,
+        "defense": 80,
+        "hp": 200,
+        "mp": 0,
+        "minLevel": 25,
+        "dropWeight": 5
+      },
+      {
+        "id": "divine_armor",
+        "name": "神甲",
+        "rarity": "legendary",
+        "sprite": "DA",
+        "attack": 0,
+        "defense": 150,
+        "hp": 500,
+        "mp": 0,
+        "minLevel": 40,
+        "dropWeight": 1
+      }
+    ],
+    "rings": [
+      {
+        "id": "copper_ring",
+        "name": "铜戒指",
+        "rarity": "common",
+        "sprite": "cR",
+        "attack": 2,
+        "defense": 2,
+        "hp": 5,
+        "mp": 5,
+        "minLevel": 1,
+        "dropWeight": 50
+      },
+      {
+        "id": "silver_ring",
+        "name": "银戒指",
+        "rarity": "uncommon",
+        "sprite": "sR",
+        "attack": 5,
+        "defense": 5,
+        "hp": 15,
+        "mp": 15,
+        "minLevel": 8,
+        "dropWeight": 25
+      },
+      {
+        "id": "gold_ring",
+        "name": "金戒指",
+        "rarity": "rare",
+        "sprite": "gR",
+        "attack": 10,
+        "defense": 10,
+        "hp": 30,
+        "mp": 30,
+        "minLevel": 15,
+        "dropWeight": 15
+      },
+      {
+        "id": "dragon_ring",
+        "name": "龙戒",
+        "rarity": "epic",
+        "sprite": "dR",
+        "attack": 20,
+        "defense": 20,
+        "hp": 80,
+        "mp": 80,
+        "minLevel": 30,
+        "dropWeight": 5
+      },
+      {
+        "id": "god_ring",
+        "name": "神戒",
+        "rarity": "legendary",
+        "sprite": "GR",
+        "attack": 40,
+        "defense": 40,
+        "hp": 200,
+        "mp": 200,
+        "minLevel": 50,
+        "dropWeight": 1
+      }
+    ],
+    "necklaces": [
+      {
+        "id": "wood_necklace",
+        "name": "木项链",
+        "rarity": "common",
+        "sprite": "wN",
+        "attack": 1,
+        "defense": 1,
+        "hp": 10,
+        "mp": 10,
+        "minLevel": 1,
+        "dropWeight": 50
+      },
+      {
+        "id": "crystal_necklace",
+        "name": "水晶项链",
+        "rarity": "uncommon",
+        "sprite": "cN",
+        "attack": 3,
+        "defense": 3,
+        "hp": 25,
+        "mp": 25,
+        "minLevel": 8,
+        "dropWeight": 25
+      },
+      {
+        "id": "emerald_necklace",
+        "name": "翡翠项链",
+        "rarity": "rare",
+        "sprite": "eN",
+        "attack": 8,
+        "defense": 8,
+        "hp": 50,
+        "mp": 50,
+        "minLevel": 15,
+        "dropWeight": 15
+      },
+      {
+        "id": "phoenix_necklace",
+        "name": "凤凰项链",
+        "rarity": "epic",
+        "sprite": "pN",
+        "attack": 15,
+        "defense": 15,
+        "hp": 120,
+        "mp": 120,
+        "minLevel": 30,
+        "dropWeight": 5
+      },
+      {
+        "id": "divine_necklace",
+        "name": "神谕项链",
+        "rarity": "legendary",
+        "sprite": "DN",
+        "attack": 30,
+        "defense": 30,
+        "hp": 300,
+        "mp": 300,
+        "minLevel": 50,
+        "dropWeight": 1
+      }
+    ],
+    "specials": [
+      {
+        "id": "lucky_charm",
+        "name": "幸运符",
+        "rarity": "uncommon",
+        "sprite": "LC",
+        "attack": 5,
+        "defense": 5,
+        "hp": 20,
+        "mp": 20,
+        "minLevel": 5,
+        "dropWeight": 20
+      },
+      {
+        "id": "ancient_tome",
+        "name": "古书",
+        "rarity": "rare",
+        "sprite": "AT",
+        "attack": 10,
+        "defense": 5,
+        "hp": 30,
+        "mp": 50,
+        "minLevel": 12,
+        "dropWeight": 10
+      },
+      {
+        "id": "demon_heart",
+        "name": "魔心",
+        "rarity": "epic",
+        "sprite": "DH",
+        "attack": 25,
+        "defense": 10,
+        "hp": 100,
+        "mp": 50,
+        "minLevel": 25,
+        "dropWeight": 5
+      },
+      {
+        "id": "angel_feather",
+        "name": "天使之羽",
+        "rarity": "legendary",
+        "sprite": "AF",
+        "attack": 20,
+        "defense": 20,
+        "hp": 150,
+        "mp": 150,
+        "minLevel": 35,
+        "dropWeight": 2
+      },
+      {
+        "id": "world_crystal",
+        "name": "世界水晶",
+        "rarity": "legendary",
+        "sprite": "WC",
+        "attack": 50,
+        "defense": 50,
+        "hp": 500,
+        "mp": 500,
+        "minLevel": 60,
+        "dropWeight": 1
+      }
+    ]
+  },
+  "dropSettings": {
+    "baseDropChance": 1,
+    "rarityWeights": {
+      "common": 60,
+      "uncommon": 25,
+      "rare": 10,
+      "epic": 4,
+      "legendary": 1
+    },
+    "maxDropPerKill": 1,
+    "backpackSize": {
+      "rows": 4,
+      "cols": 8
+    }
+  },
+  "rarityColors": {
+    "common": "#888888",
+    "uncommon": "#6bcb77",
+    "rare": "#4ecdc4",
+    "epic": "#c56cf0",
+    "legendary": "#ffd93d"
+  }
+}
